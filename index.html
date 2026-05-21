@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Hermod — Autonomous Familiar Agent</title>
+<meta name="description" content="A messenger-class AI agent that lives in your Telegram, remembers everything, and gets work done across browser, terminal, and code." />
+<meta property="og:title" content="Hermod — Autonomous Familiar Agent" />
+<meta property="og:description" content="A personal AI partner that lives in your Telegram, remembers everything, and gets work done." />
+<style>
+  :root {
+    --bg: #0a0a0b;
+    --bg-elev: #111114;
+    --bg-card: #131318;
+    --border: #1f1f25;
+    --border-strong: #2a2a32;
+    --ink: #e8e8ea;
+    --muted: #8a8a94;
+    --muted-soft: #5a5a64;
+    --accent: #ff6a3d;
+    --accent-soft: rgba(255, 106, 61, 0.12);
+    --green: #4ade80;
+    --mono: ui-monospace, "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+    --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    text-wrap: pretty;
+    overflow-x: hidden;
+  }
+  a { color: inherit; text-decoration: none; }
+  ::selection { background: var(--accent); color: #000; }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+
+  /* Nav */
+  nav {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(10,10,11,0.78);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  nav .inner {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 24px; max-width: 1100px; margin: 0 auto;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: -0.01em; }
+  .logo-mark {
+    width: 28px; height: 28px; border-radius: 7px;
+    background: linear-gradient(135deg, var(--accent) 0%, #ff9866 100%);
+    display: grid; place-items: center;
+    font-family: var(--mono); font-size: 13px; color: #000; font-weight: 700;
+  }
+  nav ul { display: flex; gap: 28px; list-style: none; font-size: 14px; color: var(--muted); }
+  nav ul a:hover { color: var(--ink); }
+  .nav-cta {
+    padding: 8px 16px; background: var(--ink); color: #000; border-radius: 6px;
+    font-size: 14px; font-weight: 500;
+  }
+  .nav-cta:hover { background: #fff; }
+
+  /* Hero */
+  .hero {
+    padding: 100px 0 80px;
+    position: relative;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; top: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 800px; height: 500px;
+    background: radial-gradient(ellipse at center, var(--accent-soft) 0%, transparent 60%);
+    pointer-events: none; z-index: 0;
+  }
+  .hero-content { position: relative; z-index: 1; }
+
+  .status-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 12px; border: 1px solid var(--border-strong);
+    border-radius: 100px; background: var(--bg-card);
+    font-family: var(--mono); font-size: 12px; color: var(--muted);
+    margin-bottom: 28px;
+  }
+  .status-dot {
+    width: 7px; height: 7px; border-radius: 50%; background: var(--green);
+    box-shadow: 0 0 8px var(--green);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+
+  h1 {
+    font-size: clamp(40px, 6vw, 68px);
+    line-height: 1.05; letter-spacing: -0.03em;
+    font-weight: 600; max-width: 880px;
+    margin-bottom: 24px;
+  }
+  h1 .accent { color: var(--accent); font-style: italic; font-weight: 500; }
+
+  .hero p.lead {
+    font-size: 19px; color: var(--muted);
+    max-width: 620px; margin-bottom: 40px; line-height: 1.5;
+  }
+
+  .hero-actions {
+    display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+  }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 12px 22px; border-radius: 8px;
+    font-size: 15px; font-weight: 500;
+    transition: transform 0.1s, background 0.15s;
+  }
+  .btn-primary { background: var(--ink); color: #000; }
+  .btn-primary:hover { background: #fff; transform: translateY(-1px); }
+  .btn-ghost { color: var(--ink); border: 1px solid var(--border-strong); }
+  .btn-ghost:hover { border-color: var(--ink); }
+  .btn .arrow { transition: transform 0.15s; }
+  .btn:hover .arrow { transform: translateX(3px); }
+
+  .hero-meta {
+    margin-top: 60px; display: flex; gap: 48px; flex-wrap: wrap;
+    font-family: var(--mono); font-size: 13px; color: var(--muted);
+  }
+  .hero-meta div span:first-child { display: block; color: var(--muted-soft); margin-bottom: 4px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; }
+  .hero-meta div span:last-child { color: var(--ink); font-size: 16px; font-weight: 500; }
+
+  /* Section */
+  section { padding: 80px 0; border-top: 1px solid var(--border); }
+  .section-label {
+    font-family: var(--mono); font-size: 12px;
+    color: var(--accent); text-transform: uppercase;
+    letter-spacing: 0.12em; margin-bottom: 16px;
+  }
+  h2 {
+    font-size: clamp(28px, 4vw, 40px);
+    line-height: 1.15; letter-spacing: -0.02em;
+    font-weight: 600; max-width: 720px; margin-bottom: 24px;
+  }
+  .section-lead {
+    font-size: 17px; color: var(--muted);
+    max-width: 620px; margin-bottom: 56px; line-height: 1.55;
+  }
+
+  /* Capability grid */
+  .cap-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1px; background: var(--border);
+    border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+  }
+  .cap-card {
+    background: var(--bg-elev); padding: 32px 28px;
+  }
+  .cap-card .icon {
+    width: 36px; height: 36px; border-radius: 8px;
+    background: var(--accent-soft); color: var(--accent);
+    display: grid; place-items: center; margin-bottom: 20px;
+    font-family: var(--mono); font-weight: 700; font-size: 14px;
+  }
+  .cap-card h3 {
+    font-size: 17px; font-weight: 600;
+    margin-bottom: 8px; letter-spacing: -0.01em;
+  }
+  .cap-card p { font-size: 14px; color: var(--muted); line-height: 1.55; }
+
+  /* Architecture */
+  .arch-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 32px; align-items: start;
+  }
+  @media (max-width: 768px) { .arch-grid { grid-template-columns: 1fr; } }
+
+  .arch-text h3 {
+    font-size: 22px; font-weight: 600; margin-bottom: 16px;
+    letter-spacing: -0.01em;
+  }
+  .arch-text p { color: var(--muted); margin-bottom: 14px; font-size: 15px; }
+  .arch-text ul { list-style: none; margin-top: 20px; }
+  .arch-text li {
+    padding: 12px 0; border-bottom: 1px solid var(--border);
+    display: flex; gap: 14px; align-items: baseline;
+    font-size: 14px;
+  }
+  .arch-text li:last-child { border-bottom: none; }
+  .arch-text li code {
+    font-family: var(--mono); font-size: 12px;
+    color: var(--accent); background: var(--accent-soft);
+    padding: 2px 7px; border-radius: 4px;
+    flex-shrink: 0; min-width: 90px; text-align: center;
+  }
+
+  /* Code/diagram block */
+  .code-block {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 24px;
+    font-family: var(--mono); font-size: 13px;
+    line-height: 1.65; color: var(--ink);
+    overflow-x: auto;
+  }
+  .code-block .comment { color: var(--muted-soft); }
+  .code-block .key { color: var(--accent); }
+  .code-block .str { color: #8fdc91; }
+  .code-block .num { color: #f5b86b; }
+
+  /* Conversation demo */
+  .demo {
+    background: var(--bg-elev); border: 1px solid var(--border);
+    border-radius: 12px; overflow: hidden;
+  }
+  .demo-header {
+    padding: 14px 18px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px;
+    font-size: 13px; color: var(--muted);
+  }
+  .demo-dots { display: flex; gap: 6px; }
+  .demo-dots span { width: 10px; height: 10px; border-radius: 50%; background: var(--border-strong); }
+  .demo-body { padding: 24px 28px; }
+  .msg { margin-bottom: 18px; max-width: 85%; }
+  .msg.user { margin-left: auto; }
+  .msg .who {
+    font-family: var(--mono); font-size: 11px;
+    color: var(--muted-soft); margin-bottom: 4px;
+    text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .msg.user .who { text-align: right; }
+  .msg .bubble {
+    padding: 10px 14px; border-radius: 10px;
+    font-size: 14px; line-height: 1.5;
+  }
+  .msg.user .bubble { background: var(--accent-soft); color: var(--ink); border: 1px solid rgba(255,106,61,0.25); }
+  .msg.bot .bubble { background: var(--bg-card); border: 1px solid var(--border); }
+  .msg .tool {
+    margin-top: 8px; font-family: var(--mono); font-size: 11px;
+    color: var(--muted-soft); padding: 6px 10px;
+    background: rgba(255,255,255,0.02); border-left: 2px solid var(--accent);
+    border-radius: 0 4px 4px 0;
+  }
+
+  /* Why MiMo */
+  .mimo-row {
+    display: grid; grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 768px) { .mimo-row { grid-template-columns: 1fr; } }
+  .mimo-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 24px;
+  }
+  .mimo-card .tier {
+    font-family: var(--mono); font-size: 11px; color: var(--accent);
+    text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 12px;
+  }
+  .mimo-card h4 { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+  .mimo-card p { font-size: 13px; color: var(--muted); line-height: 1.55; }
+
+  /* Stats */
+  .stats {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 1px; background: var(--border);
+    border: 1px solid var(--border); border-radius: 12px;
+    overflow: hidden;
+  }
+  @media (max-width: 768px) { .stats { grid-template-columns: 1fr 1fr; } }
+  .stat { background: var(--bg-elev); padding: 28px 24px; }
+  .stat .num {
+    font-size: 36px; font-weight: 600; letter-spacing: -0.02em;
+    color: var(--ink); display: block; margin-bottom: 4px;
+    font-family: var(--mono);
+  }
+  .stat .label {
+    font-size: 12px; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.06em;
+  }
+
+  /* Roadmap */
+  .roadmap {
+    display: grid; gap: 20px;
+  }
+  .roadmap-item {
+    display: grid; grid-template-columns: 120px 1fr;
+    gap: 32px; padding: 24px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .roadmap-item:last-child { border-bottom: none; }
+  .roadmap-stage {
+    font-family: var(--mono); font-size: 12px;
+    color: var(--accent); text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .roadmap-content h4 { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+  .roadmap-content p { font-size: 14px; color: var(--muted); line-height: 1.55; }
+
+  /* Footer */
+  footer {
+    border-top: 1px solid var(--border); padding: 48px 0 60px;
+    color: var(--muted-soft); font-size: 13px;
+  }
+  footer .inner {
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 16px;
+  }
+  footer a { color: var(--muted); }
+  footer a:hover { color: var(--ink); }
+
+  /* CTA banner */
+  .cta-banner {
+    margin-top: 24px;
+    background: linear-gradient(135deg, var(--bg-card) 0%, var(--bg-elev) 100%);
+    border: 1px solid var(--border-strong);
+    border-radius: 14px; padding: 48px 40px;
+    text-align: center;
+  }
+  .cta-banner h3 {
+    font-size: 26px; font-weight: 600;
+    letter-spacing: -0.01em; margin-bottom: 12px;
+  }
+  .cta-banner p { color: var(--muted); margin-bottom: 28px; max-width: 480px; margin-left: auto; margin-right: auto; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="inner">
+    <a href="#" class="logo">
+      <span class="logo-mark">H</span>
+      <span>Hermod</span>
+    </a>
+    <ul>
+      <li><a href="#capabilities">Capabilities</a></li>
+      <li><a href="#architecture">Architecture</a></li>
+      <li><a href="#mimo">MiMo Integration</a></li>
+      <li><a href="#roadmap">Roadmap</a></li>
+    </ul>
+    <a href="https://t.me/hermod_bot" class="nav-cta">Try on Telegram →</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="container hero-content">
+    <div class="status-badge">
+      <span class="status-dot"></span>
+      <span>Live · Running on production VPS</span>
+    </div>
+    <h1>The <span class="accent">messenger</span> for your digital workflow.</h1>
+    <p class="lead">
+      Hermod is an autonomous AI agent that lives in your Telegram. It remembers across sessions, drives a real browser, runs terminal commands, writes code, and orchestrates 80+ tools through natural conversation. Named for the Norse messenger of the gods, built for the modern operator.
+    </p>
+    <div class="hero-actions">
+      <a href="#capabilities" class="btn btn-primary">See what it does <span class="arrow">→</span></a>
+      <a href="#architecture" class="btn btn-ghost">View architecture</a>
+    </div>
+    <div class="hero-meta">
+      <div><span>Runtime</span><span>Hermes Agent</span></div>
+      <div><span>Surfaces</span><span>Telegram, CLI</span></div>
+      <div><span>Tools</span><span>80+ integrated</span></div>
+      <div><span>Skills</span><span>50+ procedural</span></div>
+    </div>
+  </div>
+</header>
+
+<section id="capabilities">
+  <div class="container">
+    <div class="section-label">// 01 — Capabilities</div>
+    <h2>One agent. Many surfaces. Persistent memory.</h2>
+    <p class="section-lead">
+      Existing AI coding assistants excel inside the IDE but break down when work spans chat, browser, terminal, and files in a continuous flow. Hermod is built for that flow.
+    </p>
+
+    <div class="cap-grid">
+      <div class="cap-card">
+        <div class="icon">⌘</div>
+        <h3>Terminal &amp; Files</h3>
+        <p>Runs shell commands, reads and edits files, manages background processes, all under explicit safety scopes.</p>
+      </div>
+      <div class="cap-card">
+        <div class="icon">◐</div>
+        <h3>Stealth Browser</h3>
+        <p>CloakBrowser-driven automation with persistent profiles. Logs in, fills forms, scrapes data, signs nothing without consent.</p>
+      </div>
+      <div class="cap-card">
+        <div class="icon">∞</div>
+        <h3>Persistent Memory</h3>
+        <p>Remembers user preferences, environment quirks, and project conventions across every session. Compact, declarative, queryable.</p>
+      </div>
+      <div class="cap-card">
+        <div class="icon">⟳</div>
+        <h3>Skills Registry</h3>
+        <p>Reusable procedural workflows. The agent learns a recipe once, then recalls it next time. 50+ skills in production.</p>
+      </div>
+      <div class="cap-card">
+        <div class="icon">⚙</div>
+        <h3>Multi-Model Router</h3>
+        <p>Heavy reasoning to flagship models, auxiliary tasks to lightweight tiers. Cost-aware, capability-aware, swappable.</p>
+      </div>
+      <div class="cap-card">
+        <div class="icon">⌖</div>
+        <h3>Bilingual Native</h3>
+        <p>Indonesian and English with code-switching. Built for users underserved by English-only assistants.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="architecture">
+  <div class="container">
+    <div class="section-label">// 02 — Architecture</div>
+    <h2>A model-agnostic runtime with an OpenAI-compatible router at its core.</h2>
+
+    <div class="arch-grid">
+      <div class="arch-text">
+        <h3>How requests flow</h3>
+        <p>
+          Every conversation enters the agent loop. Tasks are classified by complexity tier, then dispatched to the appropriate model through the router. Tool calls execute in a sandboxed runtime; results return to the loop until the agent decides the task is done.
+        </p>
+        <ul>
+          <li><code>Main</code> Heavy reasoning, multi-step planning, code generation</li>
+          <li><code>Auxiliary</code> Title generation, search rewriting, conversation compression</li>
+          <li><code>Triage</code> Routing decisions, intent classification, light summaries</li>
+          <li><code>Coder</code> Refactor, debug, code review on real codebases</li>
+        </ul>
+      </div>
+      <div>
+        <pre class="code-block"><span class="comment"># config.yaml — provider routing</span>
+<span class="key">custom_providers</span>:
+  <span class="key">- name</span>: <span class="str">agent-router</span>
+    <span class="key">base_url</span>: <span class="str">https://router.example.com/v1</span>
+    <span class="key">models</span>: [<span class="str">claude-opus</span>, <span class="str">claude-haiku</span>,
+              <span class="str">glm-5</span>, <span class="str">mimo-v2.5</span>]
+
+<span class="key">tiers</span>:
+  <span class="key">main</span>:        <span class="str">flagship-reasoning</span>
+  <span class="key">auxiliary</span>:   <span class="str">mimo-v2.5</span>      <span class="comment"># planned</span>
+  <span class="key">triage</span>:      <span class="str">glm-5-flash</span>
+  <span class="key">coder</span>:       <span class="str">fast-coding</span>
+
+<span class="key">tools</span>: <span class="num">80</span>
+<span class="key">skills</span>: <span class="num">50</span>
+<span class="key">memory</span>:    <span class="str">sqlite + fts5</span></pre>
+      </div>
+    </div>
+
+    <div class="cta-banner" style="margin-top: 60px;">
+      <h3>Real conversation. Real work.</h3>
+      <p>A snippet from production. The agent reads context, picks the right tool, executes, and reports back, all in one turn.</p>
+    </div>
+
+    <div class="demo" style="margin-top: 24px;">
+      <div class="demo-header">
+        <div class="demo-dots"><span></span><span></span><span></span></div>
+        <span style="margin-left: 8px;">Telegram · Direct chat</span>
+      </div>
+      <div class="demo-body">
+        <div class="msg user">
+          <div class="who">User</div>
+          <div class="bubble">cek harga ETH terbaru, terus bikin file ringkasan di ./output/eth.md</div>
+        </div>
+        <div class="msg bot">
+          <div class="who">Hermod</div>
+          <div class="bubble">Sip. Ambil dari Coingecko, tulis ringkasan ke file.</div>
+          <div class="tool">→ web_get(coingecko.com/api/v3/simple/price?ids=ethereum)</div>
+          <div class="tool">→ write_file(./output/eth.md, ...)</div>
+        </div>
+        <div class="msg bot">
+          <div class="who">Hermod</div>
+          <div class="bubble">ETH = $3,842. Ringkasan udah di ./output/eth.md (price, 24h change, market cap, last update).</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section id="mimo">
+  <div class="container">
+    <div class="section-label">// 03 — Why MiMo</div>
+    <h2>MiMo as a first-class tier in the Hermod router.</h2>
+    <p class="section-lead">
+      Currently routing through Claude (Opus, Haiku) and GLM-5 across tiers. Integrating MiMo V2.5 unlocks three concrete wins, each a measurable production change.
+    </p>
+
+    <div class="mimo-row">
+      <div class="mimo-card">
+        <div class="tier">Tier · Auxiliary</div>
+        <h4>High-volume cost-sensitive tasks</h4>
+        <p>Title generation, conversation compression, search query rewriting. High frequency, low complexity, cost dominates. MiMo's pricing fits this tier precisely.</p>
+      </div>
+      <div class="mimo-card">
+        <div class="tier">Tier · Coder</div>
+        <h4>Coding workflow benchmark</h4>
+        <p>A/B test MiMo V2.5 against Claude Haiku on real refactor, debug, and code-review tasks. Publish results back to the community.</p>
+      </div>
